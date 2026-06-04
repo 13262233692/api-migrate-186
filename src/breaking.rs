@@ -17,6 +17,7 @@ pub enum BreakingType {
     ResponseTypeChanged,
     SchemaRemoved,
     EnumValuesReduced,
+    EnumConstraintAdded,
     ConstraintTightened,
     NullableChangedToFalse,
     FormatChanged,
@@ -111,19 +112,31 @@ impl BreakingChangeDetector {
                         impact: "Clients not sending this parameter will receive validation errors.".to_string(),
                         migration_advice: "Make the parameter optional with a default value, or update all clients to send it.".to_string(),
                     })
+                } else if change.path.contains(".enum") {
+                    Some(BreakingChange {
+                        change: change.clone(),
+                        breaking_type: BreakingType::EnumConstraintAdded,
+                        severity: Severity::High,
+                        impact: "Clients sending values not in the enum will receive validation errors (400 Bad Request).".to_string(),
+                        migration_advice: "Keep the field as a free-form string, or update all clients to only send allowed enum values.".to_string(),
+                    })
                 } else {
                     None
                 }
             }
             ChangeType::Modified => {
                 if change.path.ends_with(".type") {
-                    Some(BreakingChange {
-                        change: change.clone(),
-                        breaking_type: BreakingType::ParameterTypeChanged,
-                        severity: Severity::High,
-                        impact: "Clients sending values of the old type will receive validation errors.".to_string(),
-                        migration_advice: "Consider adding a new parameter with the correct type and deprecating the old one. Update clients accordingly.".to_string(),
-                    })
+                    if change.old_value != change.new_value {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::ParameterTypeChanged,
+                            severity: Severity::High,
+                            impact: "Clients sending values of the old type will receive validation errors.".to_string(),
+                            migration_advice: "Consider adding a new parameter with the correct type and deprecating the old one. Update clients accordingly.".to_string(),
+                        })
+                    } else {
+                        None
+                    }
                 } else if change.path.ends_with(".required") {
                     if (change.old_value.as_deref() == Some("Some(false)") && 
                        change.new_value.as_deref() == Some("Some(true)")) ||
@@ -161,13 +174,23 @@ impl BreakingChangeDetector {
                         migration_advice: "Ensure backward compatibility by accepting both formats, or update all clients.".to_string(),
                     })
                 } else if change.path.contains(".enum") {
-                    Some(BreakingChange {
-                        change: change.clone(),
-                        breaking_type: BreakingType::EnumValuesReduced,
-                        severity: Severity::High,
-                        impact: "Clients sending values that are no longer in the enum will fail validation.".to_string(),
-                        migration_advice: "Add new values instead of removing existing ones. If removal is necessary, update all clients first.".to_string(),
-                    })
+                    if change.old_value.is_none() || change.old_value.as_deref() == Some("None") {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::EnumConstraintAdded,
+                            severity: Severity::High,
+                            impact: "Clients sending values not in the enum will receive validation errors (400 Bad Request).".to_string(),
+                            migration_advice: "Keep the field as a free-form string, or update all clients to only send allowed enum values.".to_string(),
+                        })
+                    } else {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::EnumValuesReduced,
+                            severity: Severity::High,
+                            impact: "Clients sending values that are no longer in the enum will fail validation.".to_string(),
+                            migration_advice: "Add new values instead of removing existing ones. If removal is necessary, update all clients first.".to_string(),
+                        })
+                    }
                 } else {
                     None
                 }
@@ -320,15 +343,32 @@ impl BreakingChangeDetector {
                     })
                 }
             }
-            ChangeType::Modified => {
-                if change.path.ends_with(".type") {
+            ChangeType::Added => {
+                if change.path.contains(".enum") {
                     Some(BreakingChange {
                         change: change.clone(),
-                        breaking_type: BreakingType::PropertyTypeChanged,
+                        breaking_type: BreakingType::EnumConstraintAdded,
                         severity: Severity::High,
-                        impact: "Clients parsing the old type will fail to parse the new type.".to_string(),
-                        migration_advice: "Consider creating a new schema with the correct type and deprecating the old one.".to_string(),
+                        impact: "Clients sending values not in the enum will receive validation errors (400 Bad Request).".to_string(),
+                        migration_advice: "Keep the field as a free-form string, or update all clients to only send allowed enum values.".to_string(),
                     })
+                } else {
+                    None
+                }
+            }
+            ChangeType::Modified => {
+                if change.path.ends_with(".type") {
+                    if change.old_value != change.new_value {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::PropertyTypeChanged,
+                            severity: Severity::High,
+                            impact: "Clients parsing the old type will fail to parse the new type.".to_string(),
+                            migration_advice: "Consider creating a new schema with the correct type and deprecating the old one.".to_string(),
+                        })
+                    } else {
+                        None
+                    }
                 } else if change.path.contains(".properties") && change.description.contains("removed") {
                     Some(BreakingChange {
                         change: change.clone(),
@@ -366,13 +406,23 @@ impl BreakingChangeDetector {
                         migration_advice: "Ensure backward compatibility by accepting both formats, or update all clients.".to_string(),
                     })
                 } else if change.path.contains(".enum") {
-                    Some(BreakingChange {
-                        change: change.clone(),
-                        breaking_type: BreakingType::EnumValuesReduced,
-                        severity: Severity::High,
-                        impact: "Clients sending values that are no longer in the enum will fail validation.".to_string(),
-                        migration_advice: "Add new values instead of removing existing ones. If removal is necessary, update all clients first.".to_string(),
-                    })
+                    if change.old_value.is_none() || change.old_value.as_deref() == Some("None") {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::EnumConstraintAdded,
+                            severity: Severity::High,
+                            impact: "Clients sending values not in the enum will receive validation errors (400 Bad Request).".to_string(),
+                            migration_advice: "Keep the field as a free-form string, or update all clients to only send allowed enum values.".to_string(),
+                        })
+                    } else {
+                        Some(BreakingChange {
+                            change: change.clone(),
+                            breaking_type: BreakingType::EnumValuesReduced,
+                            severity: Severity::High,
+                            impact: "Clients sending values that are no longer in the enum will fail validation.".to_string(),
+                            migration_advice: "Add new values instead of removing existing ones. If removal is necessary, update all clients first.".to_string(),
+                        })
+                    }
                 } else if change.path.ends_with(".minimum") {
                     if let (Some(old), Some(new)) = (&change.old_value, &change.new_value) {
                         if let (Ok(old_val), Ok(new_val)) = (
@@ -413,7 +463,6 @@ impl BreakingChangeDetector {
                     None
                 }
             }
-            _ => None,
         }
     }
 
@@ -697,5 +746,98 @@ mod tests {
         let breaking = BreakingChangeDetector::detect(&diff);
         assert_eq!(breaking.len(), 1);
         assert_eq!(breaking[0].breaking_type, BreakingType::NullableChangedToFalse);
+    }
+
+    #[test]
+    fn test_detect_parameter_enum_constraint_added() {
+        let change = create_test_change(
+            ChangeLocation::Parameter {
+                path: "/users".to_string(),
+                method: "get".to_string(),
+                param_name: "status".to_string(),
+                in_param: "query".to_string(),
+            },
+            ChangeType::Added,
+            "Enum values have been added",
+            "/users.get.param.status.enum",
+            None,
+            Some(r#"["active", "inactive"]"#),
+        );
+
+        let diff = DiffResult {
+            old_version: "1.0.0".to_string(),
+            new_version: "2.0.0".to_string(),
+            changes: vec![change],
+        };
+
+        let breaking = BreakingChangeDetector::detect(&diff);
+        assert_eq!(breaking.len(), 1);
+        assert_eq!(breaking[0].breaking_type, BreakingType::EnumConstraintAdded);
+        assert_eq!(breaking[0].severity, Severity::High);
+        assert!(breaking[0].impact.contains("400 Bad Request"));
+    }
+
+    #[test]
+    fn test_detect_property_enum_constraint_added() {
+        let change = create_test_change(
+            ChangeLocation::Schema {
+                schema_name: "User".to_string(),
+                field: Some("role".to_string()),
+            },
+            ChangeType::Added,
+            "Enum values have been added",
+            "components.schemas.User.properties.role.enum",
+            None,
+            Some(r#"["user", "admin"]"#),
+        );
+
+        let diff = DiffResult {
+            old_version: "1.0.0".to_string(),
+            new_version: "2.0.0".to_string(),
+            changes: vec![change],
+        };
+
+        let breaking = BreakingChangeDetector::detect(&diff);
+        assert_eq!(breaking.len(), 1);
+        assert_eq!(breaking[0].breaking_type, BreakingType::EnumConstraintAdded);
+        assert_eq!(breaking[0].severity, Severity::High);
+        assert!(breaking[0].migration_advice.contains("free-form string"));
+    }
+
+    #[test]
+    fn test_detect_string_to_enum_with_type_unchanged() {
+        let type_change = create_test_change(
+            ChangeLocation::Schema {
+                schema_name: "User".to_string(),
+                field: Some("status".to_string()),
+            },
+            ChangeType::Modified,
+            "Type remains string",
+            "components.schemas.User.properties.status.type",
+            Some("string"),
+            Some("string"),
+        );
+
+        let enum_added = create_test_change(
+            ChangeLocation::Schema {
+                schema_name: "User".to_string(),
+                field: Some("status".to_string()),
+            },
+            ChangeType::Added,
+            "Enum constraint added",
+            "components.schemas.User.properties.status.enum",
+            None,
+            Some(r#"["pending", "approved", "rejected"]"#),
+        );
+
+        let diff = DiffResult {
+            old_version: "1.0.0".to_string(),
+            new_version: "2.0.0".to_string(),
+            changes: vec![type_change, enum_added],
+        };
+
+        let breaking = BreakingChangeDetector::detect(&diff);
+        assert_eq!(breaking.len(), 1);
+        assert_eq!(breaking[0].breaking_type, BreakingType::EnumConstraintAdded);
     }
 }

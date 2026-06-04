@@ -1,0 +1,43 @@
+openapi: "3.0.0"
+info:
+  title: Test String to Enum API
+  version: "2.0.0"
+paths:
+  /users:
+    get:
+      summary: List users
+      parameters:
+        - name: status
+          in: query
+          description: Filter by user status (now restricted to enum values)
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+              - suspended
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          description: User role - now restricted to enum values
+          enum:
+            - admin
+            - user
+            - guest
