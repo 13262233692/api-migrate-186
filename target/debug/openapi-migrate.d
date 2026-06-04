@@ -1,0 +1,1 @@
+D:\SOLO-5\api-migrate-186\target\debug\openapi-migrate.exe: D:\SOLO-5\api-migrate-186\src\breaking.rs D:\SOLO-5\api-migrate-186\src\client_locator.rs D:\SOLO-5\api-migrate-186\src\diff.rs D:\SOLO-5\api-migrate-186\src\lib.rs D:\SOLO-5\api-migrate-186\src\main.rs D:\SOLO-5\api-migrate-186\src\parser.rs D:\SOLO-5\api-migrate-186\src\report.rs

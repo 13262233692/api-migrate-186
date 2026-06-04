@@ -1,0 +1,11 @@
+D:\SOLO-5\api-migrate-186\target\release\deps\winapi_util-49b2c1f8dd1f1d22.d: C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\lib.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\console.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\file.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\sysinfo.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\win.rs
+
+D:\SOLO-5\api-migrate-186\target\release\deps\libwinapi_util-49b2c1f8dd1f1d22.rlib: C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\lib.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\console.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\file.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\sysinfo.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\win.rs
+
+D:\SOLO-5\api-migrate-186\target\release\deps\libwinapi_util-49b2c1f8dd1f1d22.rmeta: C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\lib.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\console.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\file.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\sysinfo.rs C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\win.rs
+
+C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\lib.rs:
+C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\console.rs:
+C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\file.rs:
+C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\sysinfo.rs:
+C:\Users\ZhuanZ\.cargo\registry\src\mirrors.aliyun.com-0671735e7cc7f5e7\winapi-util-0.1.11\src\win.rs:
