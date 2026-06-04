@@ -1,6 +1,7 @@
 use crate::breaking::{BreakingChange, BreakingChangeDetector, Severity};
 use crate::client_locator::ClientCodeImpact;
 use crate::diff::DiffResult;
+use crate::migration_script::{MigrationScriptGenerator, MigrationScripts};
 use anyhow::Result;
 use colored::*;
 use serde::{Deserialize, Serialize};
@@ -21,6 +22,7 @@ pub struct MigrationGuide {
     pub summary: MigrationSummary,
     pub breaking_changes: Vec<BreakingChangeEntry>,
     pub client_code_impact: Vec<ClientImpactEntry>,
+    pub migration_scripts: MigrationScripts,
     pub generated_at: String,
 }
 
@@ -146,12 +148,23 @@ impl ReportGenerator {
             })
             .collect();
 
+        let migration_scripts = MigrationScriptGenerator::generate_all(breaking_changes, "/")
+            .unwrap_or_else(|_| MigrationScripts {
+                scripts: Vec::new(),
+                summary: crate::migration_script::ScriptSummary {
+                    total_scripts: 0,
+                    auto_migrateable_changes: 0,
+                    manual_changes_required: breaking_changes.len(),
+                },
+            });
+
         MigrationGuide {
             old_version: diff_result.old_version.clone(),
             new_version: diff_result.new_version.clone(),
             summary,
             breaking_changes: breaking_entries,
             client_code_impact: client_entries,
+            migration_scripts,
             generated_at: chrono::Local::now().to_rfc3339(),
         }
     }
@@ -233,6 +246,19 @@ impl ReportGenerator {
             }
         }
 
+        if !guide.migration_scripts.scripts.is_empty() {
+            output.push_str(&format!("--- Automated Migration Scripts ---\n\n"));
+            output.push_str(&format!("Auto-migrateable changes: {}\n", guide.migration_scripts.summary.auto_migrateable_changes));
+            output.push_str(&format!("Manual changes required: {}\n\n", guide.migration_scripts.summary.manual_changes_required));
+            
+            for script in &guide.migration_scripts.scripts {
+                output.push_str(&format!("=== {} ===\n", format!("{:?}", script.format)));
+                output.push_str(&format!("{}\n\n", script.description));
+                output.push_str(&script.script);
+                output.push('\n');
+            }
+        }
+
         Ok(output)
     }
 
@@ -297,6 +323,28 @@ impl ReportGenerator {
                         output.push_str(&format!("**Context:**\n\n```\n{}\n```\n\n", r.context.trim()));
                     }
                 }
+            }
+        }
+
+        if !guide.migration_scripts.scripts.is_empty() {
+            output.push_str(&format!("## Automated Migration Scripts\n\n"));
+            output.push_str(&format!("| Metric | Value |\n"));
+            output.push_str(&format!("|--------|-------|\n"));
+            output.push_str(&format!("| Auto-migrateable Changes | {} |\n", guide.migration_scripts.summary.auto_migrateable_changes));
+            output.push_str(&format!("| Manual Changes Required | {} |\n\n", guide.migration_scripts.summary.manual_changes_required));
+            
+            output.push_str(&format!("### Available Scripts\n\n"));
+            for script in &guide.migration_scripts.scripts {
+                let lang = match script.format {
+                    crate::migration_script::ScriptFormat::ApacheModRewrite => "apache",
+                    crate::migration_script::ScriptFormat::Nginx => "nginx",
+                    crate::migration_script::ScriptFormat::AwsApiGateway => "yaml",
+                    crate::migration_script::ScriptFormat::Kong => "yaml",
+                    crate::migration_script::ScriptFormat::ExpressMiddleware => "javascript",
+                };
+                output.push_str(&format!("#### {}\n\n", format!("{:?}", script.format)));
+                output.push_str(&format!("**Description:** {}\n\n", script.description));
+                output.push_str(&format!("```{}\n{}\n```\n\n", lang, script.script));
             }
         }
 
